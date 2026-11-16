@@ -195,6 +195,10 @@
       .g-item[hidden] { display: none; }
       .gallery-empty { color: var(--ink-soft); padding: 2rem 0; }
       .bedroom-section { background: var(--surface); border-block: 1px solid var(--line); }
+      .ella-section { background: var(--surface); border-block: 1px solid var(--line); }
+      .ella-video { max-width: 560px; margin: 1.4rem auto 0; }
+      .ella-video video { width: 100%; border-radius: 14px; display: block; background: #000; }
+      .ella-video p { color: var(--ink-soft); text-align: center; margin-top: .5rem; }
       .bedroom-grid .g-item:nth-child(9n + 1),
       .bedroom-grid .g-item:nth-child(9n + 6) { grid-column: span 2; }
       .zombie-section {
@@ -338,6 +342,7 @@
         <a href="#gallery">Gallery</a>
         <a href="#bedroom">Bedroom Set</a>
         <a href="#zombie">Zombie Set</a>
+        <a href="#ella">Ms Ella</a>
         <a href="#sets">Sets &amp; Customs</a>
         <a href="#studio">Studio</a>
         <a href="#faq">FAQ</a>
@@ -446,6 +451,21 @@
         </div>
         <p class="zombie-count" id="zombieCount" aria-live="polite">Showing all 51 frames</p>
         <div class="gallery zombie-grid" id="zombieGrid"></div>
+      </div>
+    </section>
+
+    <section id="ella" class="ella-section">
+      <div class="wrap">
+        <div class="sec-head">
+          <p class="eyebrow">A new friend of the Void</p>
+          <h2>Meet Ms Ella</h2>
+          <p>Say hello to Ms Ella — a new friend of the Void and the studio's newest foot model. Seven frames and a short clip, all hers: crisp white polish, delicate anklets, and easy sunlit moments. Tap any frame to see it full-size.</p>
+        </div>
+        <div class="gallery ella-grid" id="ellaGrid"></div>
+        <div class="ella-video">
+          <video controls playsinline preload="metadata" poster="assets/ella-video-poster.webp" src="assets/ella-video-01.mp4"></video>
+          <p>Ms Ella, in motion — a six-second clip.</p>
+        </div>
       </div>
     </section>
 
@@ -840,6 +860,16 @@
       addZombieFrames("asian", "bride", "Ghost Bride", "full", 4, 4);
       addZombieFrames("asian", "bride", "Ghost Bride", "feet", 1, 10);
 
+      var ELLA_FRAMES = [
+        { src: "assets/ella-01.webp", title: "Ms Ella 01", catLabel: "Ms Ella", alt: "Ms Ella's feet with white polish side by side on a black chair, a double silver anklet on one ankle" },
+        { src: "assets/ella-02.webp", title: "Ms Ella 02", catLabel: "Ms Ella", alt: "Ms Ella's crossed feet with white polish and a silver anklet on a grey bath mat" },
+        { src: "assets/ella-03.webp", title: "Ms Ella 03", catLabel: "Ms Ella", alt: "Ms Ella's crossed feet with pale lavender-white polish on a grey couch" },
+        { src: "assets/ella-04.webp", title: "Ms Ella 04", catLabel: "Ms Ella", alt: "Ms Ella's feet with white polish, soles together on brown fabric" },
+        { src: "assets/ella-05.webp", title: "Ms Ella 05", catLabel: "Ms Ella", alt: "Ms Ella's crossed feet with white polish and a silver anklet by a door" },
+        { src: "assets/ella-06.webp", title: "Ms Ella 06", catLabel: "Ms Ella", alt: "Ms Ella's feet with white polish held up against ceiling tiles" },
+        { src: "assets/ella-07.webp", title: "Ms Ella 07", catLabel: "Ms Ella", alt: "The soles of Ms Ella's bare feet on floral bedding" }
+      ];
+
       var grid = document.getElementById("galleryGrid");
       var emptyNote = document.getElementById("galleryEmpty");
       var visible = [];
@@ -945,6 +975,23 @@
           chip.setAttribute("aria-pressed", "true");
           applyZombieFilter(chip.dataset.zombieFilter);
         });
+      });
+
+      var ellaGrid = document.getElementById("ellaGrid");
+      ELLA_FRAMES.forEach(function (f, i) {
+        var b = document.createElement("button");
+        b.className = "g-item";
+        b.setAttribute("aria-label", "View " + f.title + " full size");
+        var img = document.createElement("img");
+        img.src = f.src; img.alt = f.alt; img.loading = "lazy";
+        var cap = document.createElement("span");
+        cap.className = "cap";
+        cap.innerHTML = "<span></span><em></em>";
+        cap.firstChild.textContent = f.title;
+        cap.lastChild.textContent = f.catLabel;
+        b.appendChild(img); b.appendChild(cap);
+        b.addEventListener("click", function () { openLightbox(ELLA_FRAMES, i); });
+        ellaGrid.appendChild(b);
       });
 
       /* ---------------- lightbox ---------------- */
