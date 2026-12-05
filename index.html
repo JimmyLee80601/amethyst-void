@@ -314,6 +314,22 @@
       .lb-close { top: 1rem; right: 1rem; transform: none; }
       .lb-count { position: absolute; bottom: 1.1rem; left: 50%; transform: translateX(-50%); font-size: 0.85rem; color: #c9b3f5; letter-spacing: 0.14em; }
 
+
+      /* ---------- signup gate ---------- */
+      body:not(.signed-up) > .nav,
+      body:not(.signed-up) > section:not(#signup),
+      body:not(.signed-up) > footer { display: none; }
+      body:not(.signed-up) .hero-actions { display: none; }
+      body:not(.signed-up) .hero-signup-cta { display: flex; }
+      body.signed-up .hero-signup-cta { display: none; }
+      body.signed-up #signup { display: none; }
+      .signup-panel { max-width: 620px; margin: 0 auto; }
+      .signup-panel .field input[type="email"],
+      .signup-panel .field input[type="text"] { width: 100%; }
+      .age-check { display: flex; gap: 0.6rem; align-items: flex-start; margin: 0 0 1.05rem; font-size: 0.95rem; color: var(--ink-soft); }
+      .age-check input { margin-top: 0.2rem; }
+      .signup-note { font-size: 0.88rem; color: var(--ink-soft); margin-top: 0.8rem; }
+
       /* ---------- responsive ---------- */
       @media (max-width: 900px) {
         .nav-inner { flex-wrap: wrap; overflow-x: visible; }
@@ -336,6 +352,9 @@
     </style>
   </head>
   <body>
+    <script>
+      try { if (localStorage.getItem("amethyst-signed-up") === "1") { document.body.classList.add("signed-up"); } } catch (e) {}
+    </script>
     <div class="nav" role="navigation" aria-label="Sections">
       <div class="wrap nav-inner">
         <a href="#harley">Harley Angel</a>
@@ -360,6 +379,9 @@
           <a class="btn btn-primary" href="#gallery">Browse the gallery</a>
           <a class="btn btn-ghost" href="#custom">Plan a custom shoot</a>
         </div>
+        <div class="hero-actions hero-signup-cta">
+          <a class="btn btn-primary" href="#signup">Sign up to enter the Void</a>
+        </div>
         <div class="hero-facts">
           <span>New themed shoot every week</span>
           <span>Same-day custom turnaround when the studio is open</span>
@@ -367,6 +389,35 @@
         </div>
       </div>
     </header>
+
+    <section id="signup">
+      <div class="wrap">
+        <div class="sec-head" style="text-align:center; margin-inline:auto;">
+          <p class="eyebrow">Members only</p>
+          <h2>Sign up to step inside</h2>
+          <p>The galleries, the Bedroom Set, Harley After Midnight, Ms Ella, and the sets &amp; customs are for members. Sign up free — one email, no spam, new drops first.</p>
+        </div>
+        <form class="panel signup-panel" id="signupForm" action="https://formsubmit.co/georgiaboy77535@gmail.com" method="POST">
+          <input type="hidden" name="_subject" value="New Amethyst Void signup" />
+          <input type="hidden" name="_template" value="table" />
+          <input type="hidden" name="_captcha" value="false" />
+          <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" />
+          <div class="field">
+            <label for="signupName">Name</label>
+            <input type="text" id="signupName" name="name" placeholder="Your name (optional)" autocomplete="name" />
+          </div>
+          <div class="field">
+            <label for="signupEmail">Email</label>
+            <input type="email" id="signupEmail" name="email" placeholder="you@example.com" autocomplete="email" required />
+          </div>
+          <label class="age-check"><input type="checkbox" id="signupAge" required /> <span>I'm 18 or older. Amethyst Void is adults only — tasteful editorials, nothing explicit, ever.</span></label>
+          <button class="btn btn-primary" id="signupSubmit" type="submit">Sign up &amp; enter the Void</button>
+          <p class="copied-note" id="signupNote" role="status"></p>
+          <p class="signup-note">Your email goes to the studio only — to let you in and tell you about new drops. No selling it, no spam. Signing up once remembers this device.</p>
+        </form>
+      </div>
+    </section>
+
 
     <section id="harley">
       <div class="wrap harley-grid">
@@ -747,6 +798,7 @@
         </nav>
       </div>
       <div class="wrap" style="margin-top:1.6rem; font-size:0.85rem;">© 2026 Amethyst Void Foot Modeling. Adults only — tasteful editorials, nothing explicit, ever.</div>
+      <div class="wrap" style="margin-top:0.8rem; font-size:0.85rem;"><button type="button" id="signupReset" style="background:none; border:none; padding:0; color:var(--ink-soft); text-decoration:underline; cursor:pointer; font:inherit;">Not you on this device? Sign out</button></div>
     </footer>
 
     <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image viewer">
@@ -1222,6 +1274,49 @@
           grid.appendChild(card);
         });
       }).catch(function(){ /* no content.json yet — section stays hidden */ });
+    </script>
+    <script>
+      /* ---------------- signup gate ---------------- */
+      (function () {
+        var form = document.getElementById("signupForm");
+        var note = document.getElementById("signupNote");
+        var resetBtn = document.getElementById("signupReset");
+        function unlock(msg) {
+          try { localStorage.setItem("amethyst-signed-up", "1"); } catch (e) {}
+          document.body.classList.add("signed-up");
+          if (note && msg) { note.textContent = msg; }
+          var harley = document.getElementById("harley");
+          if (harley) { harley.scrollIntoView({ behavior: "smooth" }); }
+        }
+        if (form) {
+          form.addEventListener("submit", function (e) {
+            e.preventDefault();
+            var email = document.getElementById("signupEmail").value.trim();
+            var age = document.getElementById("signupAge").checked;
+            if (!email || email.indexOf("@") < 1) { if (note) note.textContent = "Add a real email address to get in."; return; }
+            if (!age) { if (note) note.textContent = "Tick the 18+ box to get in."; return; }
+            if (note) note.textContent = "Signing you up…";
+            var data = new FormData(form);
+            fetch("https://formsubmit.co/ajax/georgiaboy77535@gmail.com", {
+              method: "POST",
+              headers: { "Accept": "application/json" },
+              body: data
+            }).then(function (r) {
+              if (r.ok) { unlock("You're in — welcome to the Void."); }
+              else { unlock("You're in — welcome to the Void. (Your signup email didn't go through just now, so the studio may not have your address yet.)"); }
+            }).catch(function () {
+              unlock("You're in — welcome to the Void. (Your signup email didn't go through just now, so the studio may not have your address yet.)");
+            });
+          });
+        }
+        if (resetBtn) {
+          resetBtn.addEventListener("click", function () {
+            try { localStorage.removeItem("amethyst-signed-up"); } catch (e) {}
+            document.body.classList.remove("signed-up");
+            window.scrollTo(0, 0);
+          });
+        }
+      })();
     </script>
   </body>
 </html>
