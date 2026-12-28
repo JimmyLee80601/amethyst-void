@@ -317,7 +317,7 @@
 
       /* ---------- signup gate ---------- */
       body:not(.signed-up) > .nav,
-      body:not(.signed-up) > section:not(#signup),
+      body:not(.signed-up) > section:not(#signup):not(#contact),
       body:not(.signed-up) > footer { display: none; }
       body:not(.signed-up) .hero-actions { display: none; }
       body:not(.signed-up) .hero-signup-cta { display: flex; }
@@ -329,6 +329,12 @@
       .age-check { display: flex; gap: 0.6rem; align-items: flex-start; margin: 0 0 1.05rem; font-size: 0.95rem; color: var(--ink-soft); }
       .age-check input { margin-top: 0.2rem; }
       .signup-note { font-size: 0.88rem; color: var(--ink-soft); margin-top: 0.8rem; }
+
+      .contact-panel { max-width: 620px; margin: 0 auto; }
+      .contact-panel .field input[type="email"],
+      .contact-panel .field input[type="text"],
+      .contact-panel .field select,
+      .contact-panel .field textarea { width: 100%; }
 
       /* ---------- responsive ---------- */
       @media (max-width: 900px) {
@@ -365,6 +371,7 @@
         <a href="#sets">Sets &amp; Customs</a>
         <a href="#studio">Studio</a>
         <a href="#faq">FAQ</a>
+        <a href="#contact">Contact</a>
         <a class="cta" href="#custom">Plan a custom shoot</a>
       </div>
     </div>
@@ -381,6 +388,7 @@
         </div>
         <div class="hero-actions hero-signup-cta">
           <a class="btn btn-primary" href="#signup">Sign up to enter the Void</a>
+          <a class="btn btn-ghost" href="#contact">Contact us</a>
         </div>
         <div class="hero-facts">
           <span>New themed shoot every week</span>
@@ -780,6 +788,48 @@
       </div>
     </section>
 
+    <section id="contact" class="tint">
+      <div class="wrap">
+        <div class="sec-head" style="text-align:center; margin-inline:auto;">
+          <p class="eyebrow">Contact us</p>
+          <h2>Talk to the studio</h2>
+          <p>Questions about sets, customs, generation, or Ms Ella — send us a message and we will reply by email. Adults only, tasteful editorials, nothing explicit, ever.</p>
+        </div>
+        <form class="panel contact-panel" id="contactForm" action="https://formsubmit.co/georgiaboy77535@gmail.com" method="POST">
+          <input type="hidden" name="_subject" value="Amethyst Void contact message" />
+          <input type="hidden" name="_template" value="table" />
+          <input type="hidden" name="_captcha" value="false" />
+          <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" />
+          <div class="field">
+            <label for="contactName">Name</label>
+            <input type="text" id="contactName" name="name" placeholder="Your name (optional)" autocomplete="name" />
+          </div>
+          <div class="field">
+            <label for="contactEmail">Email</label>
+            <input type="email" id="contactEmail" name="email" placeholder="you@example.com" autocomplete="email" required />
+          </div>
+          <div class="field">
+            <label for="contactTopic">What is this about?</label>
+            <select id="contactTopic" name="topic">
+              <option>General question</option>
+              <option>Photo sets</option>
+              <option>Custom shoot</option>
+              <option>Generation / paid account</option>
+              <option>Ms Ella</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="contactMessage">Message</label>
+            <textarea id="contactMessage" name="message" placeholder="Tell us what you need…" required></textarea>
+          </div>
+          <button class="btn btn-primary" id="contactSubmit" type="submit">Send message</button>
+          <p class="copied-note" id="contactNote" role="status"></p>
+          <p class="signup-note">Your email goes to the studio only, so we can reply. No selling it, no spam.</p>
+        </form>
+      </div>
+    </section>
+
     <footer>
       <div class="wrap foot-grid">
         <div>
@@ -795,6 +845,7 @@
           <a href="#custom">Custom brief</a>
           <a href="#studio">Studio prompt builder</a>
           <a href="#faq">FAQ</a>
+          <a href="#contact">Contact</a>
         </nav>
       </div>
       <div class="wrap" style="margin-top:1.6rem; font-size:0.85rem;">© 2026 Amethyst Void Foot Modeling. Adults only — tasteful editorials, nothing explicit, ever.</div>
@@ -1316,6 +1367,33 @@
             window.scrollTo(0, 0);
           });
         }
+      })();
+    </script>
+    <script>
+      /* ---------------- contact form ---------------- */
+      (function () {
+        var form = document.getElementById("contactForm");
+        var note = document.getElementById("contactNote");
+        if (!form) return;
+        form.addEventListener("submit", function (e) {
+          e.preventDefault();
+          var email = document.getElementById("contactEmail").value.trim();
+          var message = document.getElementById("contactMessage").value.trim();
+          if (!email || email.indexOf("@") < 1) { if (note) note.textContent = "Add a real email address so we can reply."; return; }
+          if (!message) { if (note) note.textContent = "Add a message first."; return; }
+          if (note) note.textContent = "Sending…";
+          var data = new FormData(form);
+          fetch("https://formsubmit.co/ajax/georgiaboy77535@gmail.com", {
+            method: "POST",
+            headers: { "Accept": "application/json" },
+            body: data
+          }).then(function (r) {
+            if (r.ok) { if (note) note.textContent = "Message sent — we will reply by email."; form.reset(); }
+            else { if (note) note.textContent = "That did not go through just now. Try again in a minute."; }
+          }).catch(function () {
+            if (note) note.textContent = "That did not go through just now. Try again in a minute.";
+          });
+        });
       })();
     </script>
   </body>
